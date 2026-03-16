@@ -5,7 +5,7 @@ import math
 import platform
 import logging
 
-from core.config import cfg, SPEEDS, INTERVALS
+from core.config import cfg, SPEEDS, INTERVALS, CLICK_SPEEDS
 
 # Set up try-except for GUI dependencies
 try:
@@ -83,10 +83,12 @@ def _click_thread():
         if _stop.is_set(): break
         if cfg.clicks and HAS_GUI:
             try:
+                # Click speed controls the pause after each click
+                _, click_delay = CLICK_SPEEDS[cfg.click_speed]
                 if random.random() < 0.1: pyautogui.doubleClick()
                 else: pyautogui.click()
                 cfg.stats["clicks"] += 1
-                time.sleep(random.uniform(0.05, 0.15))
+                time.sleep(max(0.02, click_delay + random.uniform(-click_delay*0.3, click_delay*0.3)))
             except: pass
 
 def _send_key_win32(vk_code):

@@ -14,10 +14,10 @@ except ImportError:
     except ImportError:
         pass
 
-from core.config import cfg, SPEEDS, INTERVALS, TOGGLES
+from core.config import cfg, SPEEDS, INTERVALS, CLICK_SPEEDS, TOGGLES
 from core.simulator import sim_start, sim_stop, HAS_GUI
 
-MENU    = ["mouse", "clicks", "keyboard", "winswitch", "speed", "interval", "__run__"]
+MENU    = ["mouse", "clicks", "click_speed", "keyboard", "winswitch", "speed", "interval", "__run__"]
 
 P_DIM=1; P_HEAD=2; P_SEL=3; P_ON=4; P_OFF=5; P_VAL=6; P_WARN=7; P_BAR=8
 P_BTN_GO=9; P_BTN_ST=10; P_BTN_S=11
@@ -113,6 +113,7 @@ def draw(scr, sel):
         ("Click Simulation", "clicks"),
         ("Key Simulation",   "keyboard"),
         ("Window Switching", "winswitch"),
+        ("Click Speed",      "click_speed"),
         ("Speed",            "speed"),
         ("Interval",         "interval"),
     ]
@@ -138,7 +139,12 @@ def draw(scr, sel):
             put(scr, row, bx, " ON " if on else " OFF", P_ON if on else P_OFF, bold=True)
         else:
             val_idx = getattr(cfg, key)
-            val = SPEEDS[val_idx][0] if key=="speed" else INTERVALS[val_idx][0]
+            if key == "speed":
+                val = SPEEDS[val_idx][0]
+            elif key == "click_speed":
+                val = CLICK_SPEEDS[val_idx][0]
+            else:
+                val = INTERVALS[val_idx][0]
             vx  = px+lw-len(val)-5
             if issel:
                 try: scr.addstr(row, vx-1, " "*(len(val)+6), curses.color_pair(P_SEL))
@@ -150,7 +156,7 @@ def draw(scr, sel):
 
     # start/stop button row
     btn_row = py + ph
-    btn_sel = (sel == 6)
+    btn_sel = (sel == len(ROWS))
     if btn_row < H-2:
         lbl   = "  \u25a0  STOP  " if cfg.running else "  \u25b6  START "
         bpair = P_BTN_S if btn_sel else (P_BTN_ST if cfg.running else P_BTN_GO)
@@ -234,6 +240,8 @@ def handle(key, sel):
             cfg.speed = (cfg.speed + (1 if fwd else -1)) % len(SPEEDS)
         elif item == "interval": 
             cfg.interval = (cfg.interval + (1 if fwd else -1)) % len(INTERVALS)
+        elif item == "click_speed":
+            cfg.click_speed = (cfg.click_speed + (1 if fwd else -1)) % len(CLICK_SPEEDS)
         elif item == "__run__":
             if cfg.running: sim_stop()
             else: sim_start()
@@ -249,6 +257,8 @@ def handle(key, sel):
             cfg.speed = (cfg.speed + 1) % len(SPEEDS)
         elif item == "interval": 
             cfg.interval = (cfg.interval + 1) % len(INTERVALS)
+        elif item == "click_speed":
+            cfg.click_speed = (cfg.click_speed + 1) % len(CLICK_SPEEDS)
     elif key in (curses.KEY_F9, ord('q'), ord('Q'), 27):
         if cfg.running: sim_stop()
         return sel, False

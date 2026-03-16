@@ -1,9 +1,10 @@
 import math
 
 # --- Data Structures ---
-SPEEDS    = [("Slow", 0.35), ("Normal", 1.0), ("Fast", 2.2), ("Frantic", 4.5)]
-INTERVALS = [("Short", 6.0), ("Medium", 18.0), ("Long", 45.0), ("Random", 0.0)]
-TOGGLES   = ["mouse", "clicks", "keyboard", "winswitch"]
+SPEEDS       = [("Slow", 0.35), ("Normal", 1.0), ("Fast", 2.2), ("Frantic", 4.5)]
+INTERVALS    = [("Short", 6.0), ("Medium", 18.0), ("Long", 45.0), ("Random", 0.0)]
+CLICK_SPEEDS = [("Slow", 3.0), ("Normal", 1.0), ("Fast", 0.35), ("Rapid", 0.08)]
+TOGGLES      = ["mouse", "clicks", "keyboard", "winswitch"]
 
 # --- Global State ---
 class Config:
@@ -15,6 +16,7 @@ class Config:
         self.winswitch = False
         self.speed = 1
         self.interval = 1
+        self.click_speed = 1
         
         # State
         self.running = False
