@@ -1,0 +1,2 @@
+pyautogui
+windows-curses>=2.3.0; sys_platform == "win32"
